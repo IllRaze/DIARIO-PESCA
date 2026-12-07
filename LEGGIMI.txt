@@ -1,0 +1,2 @@
+Diario di Pesca - app installabile.
+Carica questi file (index.html, sw.js, manifest.webmanifest, icon-192.png, icon-512.png) in un repository GitHub e attiva GitHub Pages.

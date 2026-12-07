@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Diario di Pesca</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--text:#000;--muted:#8a8a8e;--accent:#007aff;--line:#e5e5ea;--danger:#ff3b30;--bar:rgba(249,249,249,.85);--map:#dfeaf2;--grid:#c9d8e3;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#8e8e93;--accent:#0a84ff;--line:#38383a;--danger:#ff453a;--bar:rgba(28,28,30,.85);--map:#16232c;--grid:#24394a}}
+:root[data-theme="dark"]{--bg:#000;--card:#1c1c1e;--text:#fff;--muted:#8e8e93;--accent:#0a84ff;--line:#38383a;--danger:#ff453a;--bar:rgba(28,28,30,.85);--map:#16232c;--grid:#24394a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--text);font:17px/1.35 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+main{max-width:560px;margin:0 auto;padding:12px 16px 110px}
+h1{font-size:34px;letter-spacing:-.5px;margin:12px 0 14px}
+.stats{display:flex;gap:10px;margin-bottom:16px}
+.stat{flex:1;background:var(--card);border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden}
+.card img.ph{width:100%;height:190px;object-fit:cover;display:block}
+.card .in{padding:12px 14px}
+.card h3{margin:0;font-size:17px}.card p{margin:2px 0;color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+.acts{display:flex;gap:16px;margin-top:8px;font-size:15px}
+.lnk{color:var(--accent);text-decoration:none;background:none;border:0;padding:0;font:inherit}.lnk.d{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:40px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--bar);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--line);padding:8px 0 calc(8px + env(safe-area-inset-bottom,0px));z-index:5}
+.tabs button{flex:1;background:none;border:0;color:var(--muted);font:inherit;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tabs button i{font-style:normal;font-size:22px}.tabs button.on{color:var(--accent)}
+.fab{position:fixed;right:18px;bottom:calc(72px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;border:0;background:var(--accent);color:#fff;font-size:32px;line-height:1;box-shadow:0 4px 14px rgba(0,0,0,.3);z-index:6}
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:10;display:none;align-items:flex-end}
+.sheet.open{display:flex}
+.panel{width:100%;max-width:560px;margin:0 auto;max-height:94%;overflow:auto;background:var(--bg);border-radius:20px 20px 0 0;padding:0 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.hd{display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;font-weight:600}
+.grp{background:var(--card);border-radius:12px;margin-bottom:14px}
+.row{display:flex;align-items:center;gap:10px;padding:11px 14px;border-bottom:.5px solid var(--line)}
+.row:last-child{border:0}.row label{width:84px;flex:none}
+.row input,.row textarea{flex:1;min-width:0;border:0;background:none;color:var(--text);font:inherit;outline:none;text-align:right}
+.row textarea{text-align:left;width:100%}
+.pick{display:block;text-align:center;padding:14px;color:var(--accent);font-weight:500}
+#pv{width:100%;max-height:200px;object-fit:cover;display:none;border-radius:12px;margin-bottom:14px}
+.msg{color:var(--danger);font-size:14px;margin:0 0 12px;min-height:0}
+svg.map{width:100%;height:auto;border-radius:14px;background:var(--map);display:block}
+.pin{fill:var(--accent);stroke:#fff;stroke-width:2;cursor:pointer}.pin.sel{fill:var(--danger)}
+.pt{fill:#fff;font:600 11px -apple-system,sans-serif;text-anchor:middle;pointer-events:none}
+.hint{color:var(--muted);font-size:13px;margin:8px 4px 14px}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:20;display:none;align-items:center;justify-content:center}
+#lb img{max-width:100%;max-height:100%}
+.seg{display:flex;background:var(--line);border-radius:9px;padding:2px;margin-bottom:10px;overflow-x:auto}.seg button{flex:1;border:0;background:none;color:var(--text);font:inherit;font-size:13px;padding:6px 10px;border-radius:7px;white-space:nowrap}.seg button.on{background:var(--card);font-weight:600}
+.srch{width:100%;border:0;border-radius:10px;background:var(--line);color:var(--text);font:inherit;padding:9px 12px;margin-bottom:12px;outline:none}
+.cat{display:flex;align-items:center}.ci{width:116px;flex:none;padding:8px;align-self:stretch;display:flex;align-items:center;background:var(--map)}.ci svg,.ci img{width:100%;display:block;border-radius:8px}.ci img{height:84px;object-fit:cover}
+.hide{display:none}
+</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0b6fc4"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"><script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script></head>
+<body>
+<main>
+<div style="display:flex;align-items:center;gap:12px;margin:12px 0 14px"><img src="data:image/jpeg;base64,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" alt="Logo Diario di Pesca" style="width:60px;height:60px;border-radius:22%;box-shadow:0 2px 8px rgba(0,0,0,.25);flex:none"><h1 id="tt" style="margin:0">Diario</h1></div>
+<div id="v1">
+<div class="stats">
+<div class="stat"><b id="n">0</b><span>Catture</span></div>
+<div class="stat"><b id="rec">–</b><span>Record kg</span></div>
+<div class="stat"><b id="tot">0</b><span>Totale kg</span></div>
+</div>
+<div id="td"></div><div id="lic"></div><div id="st"></div><div id="ch"></div><input class="srch" id="fq" type="search" placeholder="Cerca nel diario" autocomplete="off"><div id="list"></div>
+<div class="acts" style="justify-content:center;flex-wrap:wrap;margin:16px 0"><button class="lnk" id="th">Tema</button><button class="lnk" id="ex">Esporta backup</button><span style="position:relative"><button class="lnk">Importa backup</button><input type="file" id="imf" accept=".json,application/json" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0"></span></div><p class="hint" id="bm" style="text-align:center"></p>
+</div>
+<div id="v2" class="hide">
+<svg class="map" id="map" viewBox="0 0 340 300" style="display:none"></svg><div id="lmap" style="height:340px;border-radius:14px;overflow:hidden;margin-bottom:8px"></div>
+<p class="hint">Tocca un segnaposto per vedere le catture di quello spot.</p>
+<div id="spot"></div>
+</div>
+<div id="v3" class="hide"><div class="seg" id="seg"></div><input class="srch" id="q" type="search" placeholder="Cerca un pesce" autocomplete="off"><div id="cl"></div><p class="hint">Illustrazioni stilizzate. Se registri una cattura di quella specie con foto, qui compare la tua.</p></div>
+<div id="v4" class="hide"><button class="lnk" id="nu" style="display:block;width:100%;padding:13px;border-radius:12px;background:var(--accent);color:#fff;font-weight:600;margin-bottom:12px">＋ Nuova uscita</button><div id="ol"></div><p class="hint">Per ogni uscita elenca le esche usate, con una foto. I dati restano su questo telefono e non sono inclusi nel backup delle catture.</p></div>
+</main>
+<button class="fab" id="add" aria-label="Nuova cattura">+</button>
+<nav class="tabs">
+<button id="t1" class="on"><i>🎣</i>Diario</button>
+<button id="t2"><i>🗺️</i>Mappa</button>
+<button id="t3"><i>📖</i>Catalogo</button>
+<button id="t4"><i>🚤</i>Uscite</button>
+</nav>
+<div class="sheet" id="sh"><div class="panel">
+<div class="hd"><button class="lnk" id="cx">Annulla</button><span id="ttl">Nuova cattura</span><button class="lnk" id="sv" style="font-weight:600">Salva</button></div>
+<img id="pv" alt="Anteprima">
+<div class="grp hide" id="rc"><button class="pick lnk" id="rb" style="width:100%">🔍 Riconosci il pesce dalla foto</button></div><div id="rr"></div>
+<div class="grp" style="position:relative"><span class="pick">📷 Scatta o scegli una foto</span><input type="file" id="fo" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0"></div>
+<div class="grp">
+<div class="row"><label for="sp">Specie</label><input id="sp" list="sl" autocomplete="off" placeholder="Obbligatorio"><datalist id="sl"></datalist></div>
+<div class="row"><label for="pe">Peso kg</label><input id="pe" inputmode="decimal" placeholder="1,5" autocomplete="off"></div>
+<div class="row"><label for="lu">Luogo</label><input id="lu" autocomplete="off" placeholder="Nome dello spot"></div>
+<div class="row"><label for="da">Data</label><input id="da" type="date"></div>
+<div class="row"><label for="es">Esca</label><input id="es" autocomplete="off" placeholder="es. gambero"></div>
+<div class="row"><label for="at">Attrezzo</label><input id="at" autocomplete="off" placeholder="es. canna 3 m"></div>
+</div>
+<div class="grp">
+<div class="row"><label for="co">Coordinate</label><input id="co" placeholder="lat, lon" autocomplete="off"></div>
+<button class="pick lnk" id="gps" style="width:100%">📍 Usa la mia posizione</button>
+<button class="pick lnk" id="pick" style="width:100%">🗺️ Scegli sulla mappa</button>
+</div>
+<p class="msg" id="msg"></p>
+<div class="grp"><div class="row"><textarea id="no" rows="2" placeholder="Note"></textarea></div></div>
+</div></div>
+<div class="sheet" id="s2"><div class="panel">
+<div class="hd"><button class="lnk" id="c2">Annulla</button><span id="h2">Nuova uscita</span><button class="lnk" id="s2s" style="font-weight:600">Salva</button></div>
+<div id="f_out"><div class="grp">
+<div class="row"><label for="ud">Data</label><input id="ud" type="date"></div>
+<div class="row"><label for="ul">Luogo</label><input id="ul" autocomplete="off" placeholder="Nome dello spot"></div>
+<div class="row"><label for="un">Note</label><input id="un" autocomplete="off"></div></div></div>
+<div id="f_bait" class="hide"><img id="bp" alt="Anteprima esca" style="display:none;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:14px">
+<div class="grp" style="position:relative"><span class="pick">📷 Foto dell’esca</span><input type="file" id="bf" accept="image/*" style="position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0"></div>
+<div class="grp"><div class="row"><label for="bn">Esca</label><input id="bn" list="bl" autocomplete="off" placeholder="es. gambero"><datalist id="bl"></datalist></div></div></div>
+<p class="msg" id="m2"></p></div></div>
+<div id="pk" style="display:none;position:fixed;inset:0;z-index:30;background:var(--bg)"><div id="pkm" style="position:absolute;inset:0 0 76px 0"></div><div style="position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;gap:12px;align-items:center;padding:0 16px calc(8px + env(safe-area-inset-bottom,0px))"><button class="lnk" id="pkx" style="flex:1">Annulla</button><button class="lnk" id="pkok" style="flex:2;background:var(--accent);color:#fff;padding:12px;border-radius:10px;font-weight:600">Usa questo punto</button></div></div>
+<div id="lb"><img id="lbi" alt="Foto"></div>
+<script>
+var KEY="diarioPesca",items=[],armed=null,foto="",selK=null;
+try{items=JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){items=[]}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items));return true}catch(e){return false}}
+function $(i){return document.getElementById(i)}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(x){return x.toFixed(2).replace(".",",")}
+function maps(c){return "https://www.google.com/maps?q="+c.lat+","+c.lon}
+function card(c,del){
+  return '<div class="card">'+(c.foto?'<img class="ph" src="'+c.foto+'" alt="Foto cattura" data-big="'+c.id+'">':'')+'<div class="in"><h3>'+esc(c.specie)+'</h3><p>'+fmt(c.peso)+' kg'+(c.luogo?' · '+esc(c.luogo):'')+' · '+new Date(c.data).toLocaleDateString("it-IT")+'</p>'+(c.esca||c.attrezzo?'<p>'+[c.esca&&'Esca: '+esc(c.esca),c.attrezzo&&'Attrezzo: '+esc(c.attrezzo)].filter(Boolean).join(' · ')+'</p>':'')+'<p>'+moon(c.data)+'</p>'+(c.meteo?'<p>'+esc(c.meteo)+'</p>':'')+(c.note?'<p>'+esc(c.note)+'</p>':'')+'<div class="acts">'+(c.lat!=null?'<a class="lnk" target="_blank" rel="noopener" href="'+maps(c)+'">Apri in Mappe</a><a class="lnk" target="_blank" rel="noopener" href="https://www.windy.com/?'+c.lat+','+c.lon+',9">Meteo e vento</a>':'')+(del?'<button class="lnk" data-ed="'+c.id+'">Modifica</button><button class="lnk d" data-id="'+c.id+'">'+(armed===c.id?'Conferma':'Elimina')+'</button>':'')+'</div></div></div>'
+}
+function render(){
+  var tot=0,rec=0;items.forEach(function(c){tot+=c.peso;rec=Math.max(rec,c.peso)});
+  $("n").textContent=items.length;$("tot").textContent=fmt(tot);$("rec").textContent=items.length?fmt(rec):"–";
+  var by=Object.create(null);items.forEach(function(c){var k=c.specie.trim();(by[k]=by[k]||{n:0,r:0}).n++;by[k].r=Math.max(by[k].r,c.peso)});
+  $("st").innerHTML=items.length?'<div class="card"><div class="in"><h3>Specie più pescate</h3>'+Object.keys(by).sort(function(a,b){return by[b].n-by[a].n}).slice(0,5).map(function(k){return '<p>'+esc(k)+': '+by[k].n+' · record '+fmt(by[k].r)+' kg</p>'}).join("")+'</div></div>':'';
+  var ms=[],now=new Date(),i;
+  for(i=5;i>=0;i--){var d=new Date(now.getFullYear(),now.getMonth()-i,1);ms.push({k:d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2),l:["Gen","Feb","Mar","Apr","Mag","Giu","Lug","Ago","Set","Ott","Nov","Dic"][d.getMonth()],n:0})}
+  items.forEach(function(c){var k=ymd(new Date(c.data)).slice(0,7);ms.forEach(function(x){if(x.k==k)x.n++})});
+  var mx=Math.max.apply(0,ms.map(function(x){return x.n}))||1;
+  $("ch").innerHTML=items.length?'<div class="card"><div class="in"><h3>Catture negli ultimi 6 mesi</h3><svg viewBox="0 0 300 110" style="width:100%">'+ms.map(function(x,j){var h=x.n/mx*70;return '<rect x="'+(j*50+10)+'" y="'+(80-h)+'" width="30" height="'+h+'" rx="5" fill="var(--accent)"/><text x="'+(j*50+25)+'" y="'+(74-h)+'" text-anchor="middle" font-size="11" fill="var(--text)">'+(x.n||"")+'</text><text x="'+(j*50+25)+'" y="98" text-anchor="middle" font-size="11" fill="var(--muted)">'+x.l+'</text>'}).join("")+'</svg></div></div>':'';
+  var fq=($("fq").value||"").toLowerCase().trim(),fl=items.filter(function(c){return !fq||[c.specie,c.luogo,c.esca,c.attrezzo,c.note].join(" ").toLowerCase().indexOf(fq)>-1});
+  $("list").innerHTML=fl.length?fl.map(function(c){return card(c,true)}).join(""):'<div class="empty">'+(items.length?'Nessun risultato.':'Nessuna cattura ancora.<br>Tocca + per aggiungere la prima.')+'</div>';
+  drawMap();catRender();outRender();mapRender();
+}
+function spots(){var g={};items.forEach(function(c){if(c.lat==null)return;var k=c.lat.toFixed(3)+","+c.lon.toFixed(3);(g[k]=g[k]||{k:k,lat:c.lat,lon:c.lon,l:[]}).l.push(c)});return Object.keys(g).map(function(k){return g[k]})}
+function drawMap(){
+  var S=spots(),W=340,H=300,P=34,s="";
+  for(var i=1;i<8;i++){s+='<line x1="'+(i*W/8)+'" y1="0" x2="'+(i*W/8)+'" y2="'+H+'" stroke="var(--grid)" stroke-width=".6"/>'}
+  for(var j=1;j<7;j++){s+='<line x1="0" y1="'+(j*H/7)+'" x2="'+W+'" y2="'+(j*H/7)+'" stroke="var(--grid)" stroke-width=".6"/>'}
+  if(!S.length){s+='<text x="170" y="150" text-anchor="middle" fill="var(--muted)" font-size="14">Nessuno spot con coordinate</text>'}
+  else{
+    var la=S.map(function(p){return p.lat}),lo=S.map(function(p){return p.lon});
+    var a=Math.min.apply(0,la),b=Math.max.apply(0,la),c=Math.min.apply(0,lo),d=Math.max.apply(0,lo);
+    var k=Math.cos((a+b)/2*Math.PI/180),dx=(d-c)*k,dy=b-a,sc=(dx||dy)?Math.min((W-2*P)/(dx||1e-9),(H-2*P)/(dy||1e-9)):0;
+    S.forEach(function(p){
+      var x=W/2+(p.lon-(c+d)/2)*k*sc,y=H/2-(p.lat-(a+b)/2)*sc;
+      s+='<circle class="pin'+(selK===p.k?' sel':'')+'" cx="'+x+'" cy="'+y+'" r="14" data-k="'+p.k+'"/><text class="pt" x="'+x+'" y="'+(y+4)+'">'+p.l.length+'</text>'
+    });
+  }
+  $("map").innerHTML=s;
+  var sp=S.filter(function(p){return p.k===selK})[0];
+  $("spot").innerHTML=sp?sp.l.map(function(c){return card(c,false)}).join(""):(S.length?'<p class="hint">Tocca un punto per vedere le catture di quello spot.</p>':'');
+}
+$("map").addEventListener("click",function(e){var k=e.target.getAttribute("data-k");if(k){selK=k;drawMap()}});
+function tab(n){
+  for(var i=1;i<5;i++){$("v"+i).className=i==n?"":"hide";$("t"+i).className=i==n?"on":""}
+  $("tt").textContent=["Diario","Spot","Catalogo","Uscite"][n-1];$("add").style.display=n==1?"":"none";if(n==2&&window.LM)setTimeout(function(){LM.invalidateSize();mapRender()},60);
+}
+$("t1").onclick=function(){tab(1)};$("t2").onclick=function(){tab(2)};$("t3").onclick=function(){tab(3)};$("t4").onclick=function(){tab(4)};
+var editId=null;
+function openSh(c){
+  editId=c?c.id:null;c=c||{};
+  var v={sp:c.specie,pe:c.peso?String(c.peso).replace(".",","):"",lu:c.luogo,co:c.lat!=null?c.lat+", "+c.lon:"",no:c.note,es:c.esca,at:c.attrezzo,da:ymd(c.data?new Date(c.data):new Date())};
+  Object.keys(v).forEach(function(k){$(k).value=v[k]||""});
+  foto=c.foto||"";if(foto)$("pv").src=foto;$("pv").style.display=foto?"block":"none";
+  $("rc").className=foto&&SMP?"grp":"grp hide";$("rr").innerHTML="";$("msg").textContent="";
+  $("ttl").textContent=c.id?"Modifica cattura":"Nuova cattura";$("sh").classList.add("open");
+  if(!c.id&&navigator.geolocation){var mm=$("msg");mm.style.color="var(--muted)";mm.textContent="Cerco la posizione…";navigator.geolocation.getCurrentPosition(function(p){if(!$("co").value)$("co").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);mm.textContent="Posizione rilevata.";geo(p.coords.latitude,p.coords.longitude)},function(){mm.textContent=""},{timeout:12000,maximumAge:600000})}
+}
+function closeSh(){$("sh").classList.remove("open")}
+$("add").onclick=function(){openSh()};$("cx").onclick=closeSh;
+$("sh").addEventListener("click",function(e){if(e.target===$("sh"))closeSh()});
+function decode(b){
+  return new Promise(function(res,rej){
+    var viaImg=function(){var r=new FileReader();r.onerror=rej;r.onload=function(){var im=new Image();im.onload=function(){res(im)};im.onerror=rej;im.src=r.result};r.readAsDataURL(b)};
+    if(window.createImageBitmap){createImageBitmap(b,{imageOrientation:"from-image"}).then(res,function(){createImageBitmap(b).then(res,viaImg)})}else viaImg();
+  });
+}
+function heic(f){
+  return new Promise(function(res,rej){
+    var go=function(){window.heic2any({blob:f,toType:"image/jpeg",quality:.8}).then(function(b){res(Array.isArray(b)?b[0]:b)},rej)};
+    if(window.heic2any)return go();
+    var s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/heic2any/0.0.4/heic2any.min.js";s.onload=go;s.onerror=rej;document.head.appendChild(s);
+  });
+}
+$("fo").addEventListener("change",function(){
+  var inp=this,f=inp.files[0],m=$("msg");if(!f)return;
+  m.style.color="var(--muted)";m.textContent="Carico la foto…";
+  var done=function(src){
+    var s=Math.min(1,720/Math.max(src.width,src.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(src.width*s);cv.height=Math.round(src.height*s);cv.getContext("2d").drawImage(src,0,0,cv.width,cv.height);
+    foto=cv.toDataURL("image/jpeg",.7);$("pv").src=foto;$("pv").style.display="block";m.textContent="";inp.value="";showRc()};
+  var fail=function(){m.style.color="var(--danger)";m.textContent="Non riesco a leggere questa foto (tipo: "+(f.type||"sconosciuto")+"). Prova con un’altra.";inp.value=""};
+  decode(f).then(done,function(){heic(f).then(decode).then(done,fail)});
+});
+$("gps").onclick=function(){
+  var m=$("msg");m.textContent="";
+  if(!navigator.geolocation){m.textContent="Posizione non disponibile: scrivi le coordinate a mano.";return}
+  m.style.color="var(--muted)";m.textContent="Cerco la posizione…";
+  navigator.geolocation.getCurrentPosition(function(p){$("co").value=p.coords.latitude.toFixed(5)+", "+p.coords.longitude.toFixed(5);m.textContent="";geo(p.coords.latitude,p.coords.longitude)},
+  function(){m.style.color="var(--danger)";m.textContent="Posizione non concessa: puoi scrivere le coordinate a mano (da Google Maps, tieni premuto su un punto).";},{enableHighAccuracy:true,timeout:15000});
+};
+$("sv").onclick=function(){
+  var m=$("msg");m.style.color="var(--danger)";
+  var sp=$("sp").value.trim();if(!sp){m.textContent="Inserisci la specie.";return}
+  var p=parseFloat($("pe").value.replace(",","."));
+  var cc=$("co").value.split(/[,;\s]+/).filter(Boolean).map(function(x){return parseFloat(x.replace(",","."))});
+  var hasC=cc.length==2&&!isNaN(cc[0])&&!isNaN(cc[1])&&Math.abs(cc[0])<=90&&Math.abs(cc[1])<=180;
+  if($("co").value.trim()&&!hasC){m.textContent="Coordinate non valide: usa il formato 45.1234, 9.5678.";return}
+  var dv=$("da").value,it={id:editId||Date.now(),specie:sp,peso:isNaN(p)?0:p,luogo:$("lu").value.trim(),note:$("no").value.trim(),esca:$("es").value.trim(),attrezzo:$("at").value.trim(),data:dv?new Date(dv+"T12:00:00").toISOString():new Date().toISOString(),foto:foto};
+  if(hasC){it.lat=cc[0];it.lon=cc[1]}
+  var old=items.slice();
+  if(editId){items=items.map(function(x){return x.id==editId?it:x})}else items.unshift(it);
+  items.sort(function(a,b){return b.data<a.data?-1:b.data>a.data?1:0});
+  if(!save()){items=old;m.textContent="Memoria piena: elimina qualche foto vecchia o salva senza foto.";return}
+  closeSh();render();if(it.lat!=null&&!it.meteo&&ymd(new Date(it.data))==ymd(new Date())){meteo(it.lat,it.lon).then(function(r){it.meteo=meteoTxt(r[0]);save();render()}).catch(function(){})}
+};
+$("list").addEventListener("click",function(e){
+  var t=e.target;
+  if(t.getAttribute("data-big")){var c=items.filter(function(x){return x.id==t.getAttribute("data-big")})[0];$("lbi").src=c.foto;$("lb").style.display="flex";return}
+  if(t.getAttribute("data-ed")){openSh(items.filter(function(x){return x.id==t.getAttribute("data-ed")})[0]);return}
+  var id=Number(t.getAttribute("data-id"));if(!id)return;
+  if(armed===id){items=items.filter(function(c){return c.id!==id});armed=null;save()}else{armed=id}
+  render();
+});
+$("spot").addEventListener("click",function(e){var t=e.target;if(t.getAttribute("data-big")){var c=items.filter(function(x){return x.id==t.getAttribute("data-big")})[0];$("lbi").src=c.foto;$("lb").style.display="flex"}});
+$("lb").onclick=function(){$("lb").style.display="none"};
+var CAT=[
+["Spigola","Dicentrarchus labrax","M","Detta anche branzino. Predatore argenteo di scogli, foci e porti.","#b9c6cf",""],
+["Orata","Sparus aurata","M","Riconoscibile dalla banda dorata tra gli occhi. Vive su fondali sabbiosi e rocciosi.","#aeb9c0",""],
+["Dentice","Dentex dentex","M","Predatore diffidente dei fondali rocciosi. Preda ambita della traina.","#b4a2b0",""],
+["Sarago maggiore","Diplodus sargus","M","Corpo ovale con bande verticali scure. Vive tra gli scogli.","#b7bfc4","s"],
+["Occhiata","Oblada melanura","M","Macchia nera sul peduncolo della coda. Forma branchi vicino a scogli e porti.","#a9b2b8","m"],
+["Serra","Pomatomus saltatrix","M","Predatore di branco dai denti affilati, molto combattivo.","#6f8ea3",""],
+["Ricciola","Seriola dumerili","M","Pelagica veloce e potente, con una banda scura sull’occhio.","#9fa98a","l"],
+["Tonno rosso","Thunnus thynnus","M","Grande migratore del Mediterraneo. Pesca regolamentata da quote e permessi: informati prima.","#2f4a6b",""],
+["Sgombro","Scomber scombrus","M","Pesce azzurro dal dorso striato, in branchi numerosi.","#4f7f96","s"],
+["Scorfano rosso","Scorpaena scrofa","M","Mimetico, di fondale roccioso. Ha spine velenose: maneggialo con cautela.","#b5523b","d"],
+["Mormora","Lithognathus mormyrus","M","Sparide allungato con sottili strisce verticali scure. Vive su fondali sabbiosi vicino a riva.","#c4c4bf","s"],
+["Ombrina","Umbrina cirrosa","M","Ha un corto barbiglio sul mento e l’interno della bocca giallo oro (boccadoro). Frequenta fondali sabbiosi e foci.","#a9a591",""],
+["Trota fario","Salmo trutta","F","Dei torrenti freschi e ossigenati, con puntini scuri e rossi. Controlla periodi e regole locali.","#9c7a4f","d"],
+["Trota marmorata","Salmo marmoratus","F","Autoctona del Nord Italia, dalla livrea marmorizzata. Minacciata: spesso protetta.","#8d8a6a","s"],
+["Temolo","Thymallus thymallus","F","Grande pinna dorsale a vela. Vive in acque limpide e correnti.","#8a98a0",""],
+["Barbo","Barbus plebejus","F","Pesce di fondo con barbigli, in correnti con fondo ghiaioso.","#8f9461",""],
+["Cavedano","Squalius cephalus","F","Comune e adattabile, mangia di tutto. Buono per iniziare.","#a5ad9c",""],
+["Siluro","Silurus glanis","F","Grande predatore introdotto, senza squame e con lunghi barbigli. Diffuso nel Po.","#4e5a55",""],
+["Carpa","Cyprinus carpio","L","Presente in laghi e fiumi lenti. Potente e prudente.","#b18a3d",""],
+["Luccio","Esox cisalpinus","L","Predatore da agguato tra la vegetazione, con muso a becco d’anatra.","#6f8f4e","d"],
+["Persico reale","Perca fluviatilis","L","Fasce verticali scure e pinne arancioni. Vive in branchi.","#8aa04e","s"],
+["Lucioperca","Sander lucioperca","L","Predatore introdotto, dagli occhi grandi. Caccia soprattutto al crepuscolo.","#8c8f78",""],
+["Coregone","Coregonus lavaretus","L","Argentato dei grandi laghi alpini, detto anche lavarello.","#c4ccd2",""],
+["Tinca","Tinca tinca","L","Tozza e verde oliva, ama fondali fangosi e acque calme.","#6d7d4a",""],
+["Persico trota","Micropterus salmoides","L","Black bass: predatore nordamericano introdotto, dalla bocca molto ampia.","#7a9a52","l"],
+["Agone","Alosa agone","L","Piccolo pesce di branco dei laghi prealpini. Dal lago di Como viene il missoltino.","#bfc8cf",""],
+["Anguilla","Anguilla anguilla","G","Migratrice serpentiforme: nasce in mare e cresce in acque dolci e lagune. In forte declino, pesca regolamentata.","#4a5148","e"],
+["Cefalo","Mugil cephalus","G","Detto anche muggine. In branchi in lagune, porti e foci; diffidente.","#aab4b9","s"],
+["Gò","Zosterisessor ophiocephalus","G","Ghiozzo tipico della laguna di Venezia, protagonista della cucina locale.","#8b8460","d"]
+];
+var cur="T";
+function fish(c,p){
+  if(p=="e")return '<svg viewBox="0 0 120 56"><path d="M6 32C28 8 48 54 74 30S104 22 114 30C104 38 80 42 60 36S26 48 6 32Z" fill="'+c+'"/><circle cx="108" cy="29" r="2" fill="#000"/></svg>';
+  var x='<svg viewBox="0 0 120 56"><path d="M96 28L117 12V44Z" fill="'+c+'"/><path d="M38 14Q56 0 74 14Z" fill="'+c+'" opacity=".75"/><path d="M10 28C30 6 78 6 96 28 78 50 30 50 10 28Z" fill="'+c+'" stroke="rgba(0,0,0,.25)"/>';
+  if(p=="s")for(var i=0;i<4;i++)x+='<path d="M'+(38+i*12)+' 13V43" stroke="rgba(0,0,0,.4)" stroke-width="4"/>';
+  if(p=="d")[[40,20],[52,16],[64,18],[48,30],[62,32],[76,24],[56,40]].forEach(function(a){x+='<circle cx="'+a[0]+'" cy="'+a[1]+'" r="2.4" fill="rgba(120,30,30,.8)"/>'});
+  if(p=="l")x+='<path d="M16 28H92" stroke="rgba(0,0,0,.5)" stroke-width="4"/>';
+  if(p=="m")x+='<circle cx="88" cy="28" r="4" fill="#000"/>';
+  return x+'<circle cx="26" cy="24" r="3" fill="#fff"/><circle cx="26" cy="24" r="1.5" fill="#000"/></svg>';
+}
+function mine(n){n=n.toLowerCase();return items.filter(function(c){var s=c.specie.toLowerCase().trim();return s.length>3&&(n.indexOf(s)>-1||s.indexOf(n)>-1)})}
+function catRender(){
+  var q=$("q").value.toLowerCase().trim();
+  $("seg").innerHTML=[["T","Tutti"],["M","Mare"],["F","Fiume"],["L","Lago"],["G","Laguna e foce"],["P","★ Preferiti"]].map(function(s){return '<button data-c="'+s[0]+'"'+(cur==s[0]?' class="on"':'')+'>'+s[1]+'</button>'}).join("");
+  var h=CAT.filter(function(f){return(cur=="T"||f[2]==cur||(cur=="P"&&FAV.indexOf(f[0])>-1))&&(!q||(f[0]+" "+f[1]).toLowerCase().indexOf(q)>-1)}).map(function(f){
+    var m=mine(f[0]),ph=m.filter(function(c){return c.foto})[0];
+    return '<div class="card"><div class="cat"><div class="ci">'+(ph?'<img src="'+ph.foto+'" alt="'+esc(f[0])+'">':fish(f[4],f[5]))+'</div><div class="in"><h3>'+f[0]+' <button class="lnk" data-fv="'+f[0]+'" style="font-size:18px">'+(FAV.indexOf(f[0])>-1?'★':'☆')+'</button></h3><p><i>'+f[1]+'</i></p><p>'+f[3]+'</p>'+(m.length?'<p style="color:var(--accent)">Catture registrate: '+m.length+'</p>':'')+'</div></div></div>'}).join("");
+  $("cl").innerHTML=h||'<div class="empty">Nessun pesce trovato.</div>';
+}
+$("seg").addEventListener("click",function(e){var c=e.target.getAttribute("data-c");if(c){cur=c;catRender()}});
+$("q").addEventListener("input",catRender);
+function ymd(d){return d.getFullYear()+"-"+("0"+(d.getMonth()+1)).slice(-2)+"-"+("0"+d.getDate()).slice(-2)}
+function moon(iso){var P=29.530588853,a=((new Date(iso).getTime()/864e5-10962.76)%P+P)%P,i=Math.floor(a/P*8+.5)%8;return ["🌑","🌒","🌓","🌔","🌕","🌖","🌗","🌘"][i]+" "+["Luna nuova","Luna crescente","Primo quarto","Gibbosa crescente","Luna piena","Gibbosa calante","Ultimo quarto","Luna calante"][i]+" · "+["maree vive","maree medie","maree morte","maree medie"][i%4]}
+$("fq").addEventListener("input",render);
+var DL=null;
+if(window.claude&&claude.use){claude.use("downloads").then(function(d){DL=d}).catch(function(){})}
+$("ex").onclick=function(){
+  var m=$("bm"),j=JSON.stringify(items),n="diario-pesca-"+ymd(new Date())+".json";
+  if(DL)DL.save({filename:n,data:j}).then(function(){m.textContent="Backup salvato."},function(){m.textContent="Salvataggio annullato."});
+  else if(navigator.clipboard)navigator.clipboard.writeText(j).then(function(){m.textContent="Backup copiato negli appunti: incollalo in una nota."},function(){m.textContent="Esportazione non disponibile."});
+  else m.textContent="Esportazione non disponibile.";
+};
+$("imf").addEventListener("change",function(){
+  var inp=this,f=inp.files[0],m=$("bm");if(!f)return;
+  var r=new FileReader();
+  r.onload=function(){try{
+    var a=JSON.parse(r.result),ids={},n=0;if(!Array.isArray(a))throw 0;
+    items.forEach(function(c){ids[c.id]=1});
+    a.forEach(function(c){
+      if(!c||!c.specie||typeof c.peso!="number"||isNaN(new Date(c.data))||!Number(c.id)||ids[c.id])return;
+      c.specie=String(c.specie);c.foto=/^data:image\//.test(c.foto)?c.foto:"";
+      if(typeof c.lat!="number"||typeof c.lon!="number"){delete c.lat;delete c.lon}
+      ids[c.id]=1;items.push(c);n++});
+    items.sort(function(a,b){return b.data<a.data?-1:b.data>a.data?1:0});
+    m.textContent=(save()?"Importate ":"Memoria piena. Importate solo per ora: ")+n+" catture.";render()
+  }catch(e){m.textContent="File non valido."}inp.value=""};
+  r.readAsText(f);
+});
+var FAV=[];try{FAV=JSON.parse(localStorage.getItem("prefPesca")||"[]")}catch(e){FAV=[]}
+$("cl").addEventListener("click",function(e){var n=e.target.getAttribute("data-fv");if(!n)return;var i=FAV.indexOf(n);if(i>-1)FAV.splice(i,1);else FAV.push(n);try{localStorage.setItem("prefPesca",JSON.stringify(FAV))}catch(x){}catRender()});
+var LIC="";try{LIC=localStorage.getItem("licPesca")||""}catch(e){}
+function licRender(){
+  var s='<div class="card"><div class="row"><label for="lc" style="width:auto;flex:1">🪪 Scadenza licenza</label><input id="lc" type="date" value="'+LIC+'" style="flex:none;width:auto"></div>';
+  if(LIC){var d=Math.ceil((new Date(LIC+"T23:59:59")-new Date())/864e5);s+='<p style="margin:0;padding:0 14px 10px;font-size:14px;color:'+(d<=30?'var(--danger)':'var(--muted)')+'">'+(d<0?'Scaduta da '+(-d)+' giorni':d==0?'Scade oggi':'Mancano '+d+' giorni')+'</p>'}
+  $("lic").innerHTML=s+'</div>';
+  $("lc").onchange=function(){LIC=this.value;try{localStorage.setItem("licPesca",LIC)}catch(e){}licRender()};
+}
+licRender();
+var TH="";try{TH=localStorage.getItem("temaPesca")||""}catch(e){}
+function thApply(){if(TH)document.documentElement.setAttribute("data-theme",TH);else document.documentElement.removeAttribute("data-theme");$("th").textContent="Tema: "+(TH=="dark"?"scuro":TH=="light"?"chiaro":"auto")}
+$("th").onclick=function(){TH=TH==""?"light":TH=="light"?"dark":"";try{localStorage.setItem("temaPesca",TH)}catch(e){}thApply()};
+thApply();
+var OUT=[],arm2=null,s2m="",s2o=null,bfoto="";
+try{OUT=JSON.parse(localStorage.getItem("uscitePesca")||"[]")}catch(e){OUT=[]}
+if(!Array.isArray(OUT))OUT=[];
+OUT.forEach(function(o){if(!Array.isArray(o.esche))o.esche=[]});
+function save2(){try{localStorage.setItem("uscitePesca",JSON.stringify(OUT));return true}catch(e){return false}}
+function outRender(){
+  var nm={};OUT.forEach(function(o){o.esche.forEach(function(b){nm[b.nome]=1})});
+  $("bl").innerHTML=Object.keys(nm).map(function(n){return '<option value="'+esc(n)+'">'}).join("");
+  $("ol").innerHTML=OUT.length?OUT.map(function(o){
+    var cn=items.filter(function(c){return ymd(new Date(c.data))===o.data}).length;
+    return '<div class="card"><div class="in"><h3>'+new Date(o.data+"T12:00:00").toLocaleDateString("it-IT")+(o.luogo?' · '+esc(o.luogo):'')+'</h3>'+(o.note?'<p>'+esc(o.note)+'</p>':'')+(cn?'<p>Catture nel diario quel giorno: '+cn+'</p>':'')+'<p style="margin-top:8px;color:var(--text)"><b>Esche usate</b></p>'+
+    (o.esche.length?o.esche.map(function(b){var k=o.id+"/"+b.id;return '<div style="display:flex;gap:10px;align-items:center;margin:6px 0">'+(b.foto?'<img src="'+b.foto+'" alt="'+esc(b.nome)+'" data-lb="1" style="width:56px;height:56px;object-fit:cover;border-radius:8px">':'<div style="width:56px;height:56px;border-radius:8px;background:var(--line)"></div>')+'<span style="flex:1">'+esc(b.nome)+'</span><button class="lnk d" data-db="'+k+'">'+(arm2===k?'Conferma':'Rimuovi')+'</button></div>'}).join(""):'<p>Nessuna esca ancora.</p>')+
+    '<div class="acts"><button class="lnk" data-ab="'+o.id+'">+ Aggiungi esca</button><button class="lnk d" data-do="'+o.id+'">'+(arm2===String(o.id)?'Conferma':'Elimina uscita')+'</button></div></div></div>'
+  }).join(""):'<div class="empty">Nessuna uscita ancora.</div>';
+}
+function openS2(m,oid){
+  s2m=m;s2o=oid||null;bfoto="";$("m2").textContent="";
+  $("f_out").className=m=="out"?"":"hide";$("f_bait").className=m=="bait"?"":"hide";
+  $("h2").textContent=m=="out"?"Nuova uscita":"Nuova esca";
+  $("ud").value=ymd(new Date());$("ul").value="";$("un").value="";$("bn").value="";$("bp").style.display="none";
+  $("s2").classList.add("open");
+}
+function shrink(f,mx,ok,bad){
+  decode(f).catch(function(){return heic(f).then(decode)}).then(function(s){
+    var k=Math.min(1,mx/Math.max(s.width,s.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(s.width*k);cv.height=Math.round(s.height*k);cv.getContext("2d").drawImage(s,0,0,cv.width,cv.height);
+    ok(cv.toDataURL("image/jpeg",.7))}).catch(bad);
+}
+$("nu").onclick=function(){openS2("out")};
+$("c2").onclick=function(){$("s2").classList.remove("open")};
+$("s2").addEventListener("click",function(e){if(e.target===$("s2"))$("s2").classList.remove("open")});
+$("bf").addEventListener("change",function(){
+  var inp=this,f=inp.files[0],m=$("m2");if(!f)return;
+  m.style.color="var(--muted)";m.textContent="Carico la foto…";
+  shrink(f,480,function(d){bfoto=d;$("bp").src=d;$("bp").style.display="block";m.textContent="";inp.value=""},function(){m.style.color="var(--danger)";m.textContent="Non riesco a leggere questa foto.";inp.value=""});
+});
+$("s2s").onclick=function(){
+  var m=$("m2");m.style.color="var(--danger)";var old=JSON.stringify(OUT);
+  if(s2m=="out"){
+    OUT.unshift({id:Date.now(),data:$("ud").value||ymd(new Date()),luogo:$("ul").value.trim(),note:$("un").value.trim(),esche:[]});
+    OUT.sort(function(a,b){return b.data<a.data?-1:b.data>a.data?1:0});
+  }else{
+    var n=$("bn").value.trim();if(!n){m.textContent="Inserisci il nome dell’esca.";return}
+    OUT.forEach(function(o){if(o.id===s2o)o.esche.push({id:Date.now(),nome:n,foto:bfoto})});
+  }
+  if(!save2()){OUT=JSON.parse(old);m.textContent="Memoria piena: elimina qualche foto o salva senza foto.";return}
+  $("s2").classList.remove("open");outRender();
+};
+$("ol").addEventListener("click",function(e){
+  var t=e.target,g=function(a){return t.getAttribute(a)};
+  if(g("data-lb")){$("lbi").src=t.src;$("lb").style.display="flex";return}
+  if(g("data-ab")){openS2("bait",Number(g("data-ab")));return}
+  var k=g("data-db")||g("data-do");if(!k)return;
+  if(arm2===k){
+    if(g("data-do")){OUT=OUT.filter(function(o){return String(o.id)!==k})}
+    else{var p=k.split("/");OUT.forEach(function(o){if(String(o.id)===p[0])o.esche=o.esche.filter(function(b){return String(b.id)!==p[1]})})}
+    arm2=null;save2();
+  }else arm2=k;
+  outRender();
+});
+$("td").innerHTML='<div class="card"><div class="in"><h3>Oggi</h3><p>'+moon(new Date().toISOString())+'</p><div class="acts"><button class="lnk" id="wx">Meteo e vento qui</button><a class="lnk" target="_blank" rel="noopener" href="https://www.mareografico.it">Maree (ISPRA)</a></div><p id="wm"></p></div></div>';
+$("wx").onclick=function(){
+  var w=$("wm");w.style.color="var(--muted)";
+  if(!navigator.geolocation){w.textContent="Posizione non disponibile.";return}
+  w.textContent="Cerco la posizione…";
+  navigator.geolocation.getCurrentPosition(function(p){w.innerHTML='<a class="lnk" target="_blank" rel="noopener" href="https://www.windy.com/?'+p.coords.latitude.toFixed(4)+','+p.coords.longitude.toFixed(4)+',9">Apri meteo e vento per la tua posizione ›</a>'},function(){w.style.color="var(--danger)";w.textContent="Posizione non concessa."},{timeout:12000,maximumAge:600000});
+};
+
+function J(u){var c=new AbortController(),t=setTimeout(function(){c.abort()},9000);return fetch(u,{signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()})}
+var WD=["N","NE","E","SE","S","SO","O","NO"];
+function meteo(la,lo){
+  var f=J("https://api.open-meteo.com/v1/forecast?latitude="+la+"&longitude="+lo+"&current=temperature_2m,pressure_msl,wind_speed_10m,wind_direction_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=3&wind_speed_unit=kmh");
+  var m=J("https://marine-api.open-meteo.com/v1/marine?latitude="+la+"&longitude="+lo+"&current=wave_height,sea_level_height_msl&timezone=auto").catch(function(){return null});
+  return Promise.all([f,m]);
+}
+function meteoTxt(w){var c=w.current;return Math.round(c.temperature_2m)+"°C · vento "+Math.round(c.wind_speed_10m)+" km/h "+WD[Math.round(c.wind_direction_10m/45)%8]+" · "+Math.round(c.pressure_msl)+" hPa"}
+function geo(la,lo){J("https://nominatim.openstreetmap.org/reverse?format=jsonv2&accept-language=it&zoom=14&lat="+la+"&lon="+lo).then(function(d){var a=d.address||{},n=d.name||a.hamlet||a.village||a.suburb||a.town||a.city||a.county||"";if(n&&!$("lu").value)$("lu").value=n}).catch(function(){})}
+$("wx").onclick=function(){
+  var w=$("wm");w.style.color="var(--muted)";
+  if(!navigator.geolocation){w.textContent="Posizione non disponibile.";return}
+  w.textContent="Cerco la posizione…";
+  navigator.geolocation.getCurrentPosition(function(p){
+    w.textContent="Scarico meteo e mare…";
+    meteo(p.coords.latitude.toFixed(4),p.coords.longitude.toFixed(4)).then(function(r){
+      var a=r[0],mm=r[1],d=a.daily,h='<p style="color:var(--text)"><b>'+meteoTxt(a)+'</b></p>';
+      h+=d.time.map(function(t,i){return '<p>'+new Date(t+"T12:00:00").toLocaleDateString("it-IT",{weekday:"short",day:"numeric"})+': '+Math.round(d.temperature_2m_min[i])+'–'+Math.round(d.temperature_2m_max[i])+'°C · pioggia '+d.precipitation_probability_max[i]+'% · vento fino a '+Math.round(d.wind_speed_10m_max[i])+' km/h</p>'}).join("");
+      if(mm&&mm.current&&mm.current.wave_height!=null)h+='<p>Onde: '+mm.current.wave_height.toFixed(1)+' m'+(mm.current.sea_level_height_msl!=null?' · livello del mare '+mm.current.sea_level_height_msl.toFixed(2)+' m':'')+'</p>';
+      w.innerHTML=h;
+    }).catch(function(){w.style.color="var(--danger)";w.textContent="Meteo non disponibile: controlla la rete."});
+  },function(){w.style.color="var(--danger)";w.textContent="Posizione non concessa."},{timeout:12000,maximumAge:600000});
+};
+var LM=null,LG=null,PM=null,PMk=null,PP=null;
+function tl(){return L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"})}
+function mapRender(){
+  if(!window.L||!$("lmap"))return;
+  if(!LM){LM=L.map("lmap").setView([42.5,12.5],5);tl().addTo(LM);LG=L.layerGroup().addTo(LM)}
+  LG.clearLayers();var S=spots(),b=[];
+  S.forEach(function(p){b.push([p.lat,p.lon]);L.marker([p.lat,p.lon]).addTo(LG).bindTooltip(p.l.length+" catture").on("click",function(){selK=p.k;drawMap()})});
+  if(b.length)LM.fitBounds(b,{maxZoom:14,padding:[30,30]});
+}
+$("pick").onclick=function(){
+  if(!window.L){$("msg").style.color="var(--danger)";$("msg").textContent="Mappa non disponibile: serve la rete.";return}
+  $("pk").style.display="block";
+  if(!PM){PM=L.map("pkm").setView([42.5,12.5],6);tl().addTo(PM);PM.on("click",function(e){PP=e.latlng;if(PMk)PMk.setLatLng(PP);else PMk=L.marker(PP).addTo(PM)})}
+  var c=$("co").value.split(/[,\s]+/).map(parseFloat);if(c.length>1&&!isNaN(c[0])&&!isNaN(c[1]))PM.setView(c,13);
+  setTimeout(function(){PM.invalidateSize()},60);
+};
+$("pkx").onclick=function(){$("pk").style.display="none"};
+$("pkok").onclick=function(){if(PP){$("co").value=PP.lat.toFixed(5)+", "+PP.lng.toFixed(5);geo(PP.lat,PP.lng)}$("pk").style.display="none"};
+$("ex").onclick=function(){var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(items)],{type:"application/json"}));a.download="diario-pesca-"+ymd(new Date())+".json";document.body.appendChild(a);a.click();a.remove();$("bm").textContent="Backup scaricato."};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js");
+var SMP=null;
+if(window.claude&&claude.use){claude.use("sample").then(function(s){SMP=s}).catch(function(){})}
+function showRc(){$("rr").innerHTML="";if(SMP)$("rc").className="grp"}
+function toBlob(d){var p=d.split(","),b=atob(p[1]),n=b.length,u=new Uint8Array(n);while(n--)u[n]=b.charCodeAt(n);return new Blob([u],{type:"image/jpeg"})}
+var ERR={not_granted:"Hai negato l’uso di Claude per questa pagina.",images_unavailable:"L’invio di foto non è disponibile qui.",image_rejected:"Foto non accettata, prova con un’altra.",rate_limited:"Troppe richieste: riprova tra poco.",refused:"Non posso analizzare questa foto."};
+$("rb").onclick=function(){
+  var rr=$("rr"),b=$("rb");if(!SMP||!foto)return;
+  b.disabled=true;rr.innerHTML='<p class="hint">Analizzo la foto, può volerci qualche secondo…</p>';
+  var names=CAT.map(function(f){return f[0]}).join(", ");
+  SMP.json("Sei un esperto di pesci d’Italia. Guarda la foto e indica fino a 3 specie possibili, dalla più probabile, con il nome comune italiano. Se adatti, scegli tra questi nomi: "+names+". Se nella foto non c’è un pesce, restituisci una lista vuota. Rispondi SOLO con JSON: {\"candidati\":[{\"nome\":\"...\",\"nota\":\"indizio visibile, max 12 parole\"}]}",{images:[toBlob(foto)]}).then(function(r){
+    var l=(r&&r.candidati)||[];rr._l=l;
+    rr.innerHTML=l.length?'<p class="hint">Possibili specie. È solo un’ipotesi: verifica tu. Tocca per usarla.</p>'+l.map(function(c,i){return '<div class="grp"><button class="pick lnk" style="width:100%;text-align:left" data-i="'+i+'">'+esc(c.nome)+'<br><small style="color:var(--muted)">'+esc(c.nota||"")+'</small></button></div>'}).join(""):'<p class="hint">Non riconosco un pesce in questa foto.</p>';
+  },function(e){rr.innerHTML='<p class="msg">'+esc(ERR[e&&e.code]||"Riconoscimento non riuscito, riprova.")+'</p>'}).then(function(){b.disabled=false});
+};
+$("rr").addEventListener("click",function(e){var i=e.target.closest("[data-i]");if(!i)return;var c=$("rr")._l[Number(i.getAttribute("data-i"))];if(c)$("sp").value=c.nome});
+$("sl").innerHTML=CAT.map(function(f){return '<option value="'+f[0]+'">'}).join("");
+render();
+</script>
+</body>
+</html>
